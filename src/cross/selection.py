@@ -21,9 +21,9 @@ def hyperbolic_topk(query, pool, budget=10, curvature=1.0, candidate_indices=Non
 
 
 def relevance_kernel(query, candidates, scale=0.1, quality_transform="cosine"):
-    """Construct L(q) in Sections 3.1/3.4, Eqs. (5) and (13).
+    """Construct a query-conditioned relevance-weighted similarity kernel.
 
-    The default applies Eq. (13) directly to cosine similarity. The optional
+    The default weights cosine similarity directly. The optional
     shifted_cosine transform applies (cosine + 1)/2 before quality weighting.
     """
     if not np.isfinite(scale) or scale <= 0:
@@ -43,10 +43,10 @@ def relevance_kernel(query, candidates, scale=0.1, quality_transform="cosine"):
 
 def volume_select(query, pool, budget=10, candidate_count=50, scale=0.1,
                   quality_transform="cosine", shortlist_metric="cosine"):
-    """Approximate Eq. (14) through greedy principal-minor volume growth.
+    """Select a fixed-size set through greedy principal-minor volume growth.
 
-    Eq. (13) with cosine shortlisting is the default. For the archived retrieval
-    convention, use shifted_cosine quality and inner_product shortlisting.
+    Cosine shortlisting and quality weighting are the defaults. Set
+    quality_transform and shortlist_metric to change either scoring step.
     Rank-deficient cases fill remaining slots by cosine relevance without repeats.
     """
     raw_pool = np.asarray(pool, dtype=np.float64)

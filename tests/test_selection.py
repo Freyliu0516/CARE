@@ -29,7 +29,7 @@ def test_rank_deficient_candidates_remain_unique():
     assert len(ids) == len(set(ids)) == 5
 
 
-def test_equation_13_and_archived_temperature_conversion():
+def test_cosine_kernel_and_temperature_conversion():
     pool = np.array([[1., 0.], [0., 1.], [-1., 0.]])
     kernel = relevance_kernel([1., 0.], pool, scale=0.1)
     np.testing.assert_allclose(np.diag(kernel), np.exp(np.array([0., -1., -2.]) / 0.1))

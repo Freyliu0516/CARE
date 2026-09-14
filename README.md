@@ -8,10 +8,8 @@ relevance-weighted volume selection balances query relevance and set diversity.
 A calibration-trained router compares their predictions and switches from the
 volume branch when its estimated switching utility supports the hyperbolic branch.
 
-This anonymous core implementation follows Sections 3.3-3.5 and Algorithm 1 of
-the manuscript. [Method details](docs/METHOD.md) connect each equation to its
-implementation. [Implementation conventions](docs/IMPLEMENTATION.md) distinguish
-the main-text formulas from the archived numerical conventions.
+See [Method](docs/METHOD.md) for the algorithm and
+[Configuration](docs/CONFIGURATION.md) for parameters and input requirements.
 
 ## Quick start
 
@@ -23,24 +21,22 @@ python examples/minimal.py
 python -m pytest -q
 ```
 
-The example uses synthetic embeddings and explicitly constructed toy branch
-predictions. It runs offline on CPU and checks the data flow; it produces no
-benchmark accuracy claims.
+The example runs offline on CPU with synthetic embeddings and toy branch
+predictions.
 
-## Method-to-code map
+## Core modules
 
-| Paper component | Equations | Implementation |
-| --- | --- | --- |
-| Frozen target-model encoding | (7) | `encoding.py`: `masked_mean_pool`, `encode_raw_texts` |
-| Bounded tangent projection and exponential map | (3), (8) | `representation.py`, `geometry.py` |
-| Local neighborhood distillation | (9)-(11) | `representation.py`: `neighborhood_loss` |
-| Hyperbolic Top-K | (4), (12) | `selection.py`: `hyperbolic_topk` |
-| Query-conditioned kernel and greedy volume growth | (5), (13)-(14) | `selection.py`: `relevance_kernel`, `volume_select` |
-| Shared prediction pathways | (15) | `pipeline.py`: `CROSS.branch_evidence` |
-| Prediction-relative evidence | (16), (23)-(27) | `features.py`: `RoutingFeatures` |
-| Utility-calibrated conservative routing | (17)-(20), (28) | `router.py`: `ConservativeRouter` |
+| Component | Implementation |
+| --- | --- |
+| Frozen target-model encoding | `encoding.py`: `masked_mean_pool`, `encode_raw_texts` |
+| Hyperbolic projection and neighborhood learning | `representation.py`, `geometry.py` |
+| Hyperbolic Top-K | `selection.py`: `hyperbolic_topk` |
+| Relevance-weighted volume selection | `selection.py`: `relevance_kernel`, `volume_select` |
+| Shared prediction pathways | `pipeline.py`: `CROSS.branch_evidence` |
+| Prediction-relative evidence | `features.py`: `RoutingFeatures` |
+| Conservative routing | `router.py`: `ConservativeRouter` |
 
-Module paths in this table are relative to `src/cross/`.
+Modules live in `src/cross/`.
 
 ## Repository layout
 
@@ -61,7 +57,7 @@ CROSS/
 ├── tests/
 ├── docs/
 │   ├── METHOD.md
-│   └── IMPLEMENTATION.md
+│   └── CONFIGURATION.md
 ├── pyproject.toml
 └── README.md
 ```
@@ -100,11 +96,9 @@ predictions = system.predict(test_texts, target_test, semantic_test)
 This integration snippet assumes caller-provided data and a predictor; the
 offline example supplies all its own inputs. `Demonstration` exposes `.text` and
 `.label`. The predictor receives the selected demonstrations in retrieval order.
-`CROSS` calls the same predictor twice per query before routing. The router does
-not avoid the second language-model call.
+`CROSS` calls the same predictor twice per query before routing.
 
 Use disjoint pool, calibration, and test splits. Train the projection on pool text,
 fit the router on calibration outcomes, then freeze both for test inference.
-The package contains no dataset, model weight, experiment log, or benchmark
-reproduction scripts. Model loading, semantic encoding, prompt generation, and
-output parsing remain explicit caller responsibilities.
+Supply your model, semantic encoder, prompt builder, and output parser through
+the interfaces above.

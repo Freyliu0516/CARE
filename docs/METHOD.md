@@ -1,4 +1,4 @@
-# CROSS method and implementation
+# Method
 
 CROSS learns when to prefer one of two demonstration selectors for a query.
 The hyperbolic branch emphasizes query-local proximity. The volume branch
@@ -27,12 +27,12 @@ predictions exist before the router computes its decision. Test labels never
 enter representation fitting, demonstration selection, feature extraction, or
 the prediction API.
 
-## 3.3 Target-aligned hyperbolic neighborhood distillation
+## Target-aligned hyperbolic neighborhood distillation
 
 ### Frozen target embeddings define the teacher
 
 For raw input text, extract the target model's final-layer token states `h_t`
-and binary attention mask `m_t`. Equation (7) averages valid token states:
+and binary attention mask `m_t`. Average the valid token states:
 
 $$
 e_i = \frac{\sum_t m_t h_t}{\sum_t m_t}.
@@ -45,11 +45,11 @@ template. Its output consists of CPU float32 vectors.
 
 ### A bounded projection maps text into a Poincare ball
 
-`HyperbolicRepresentation` implements the learnable projection `p_phi` from
-Eq. (8). Input LayerNorm, a linear layer, GELU, and hidden LayerNorm produce a
+`HyperbolicRepresentation` implements the learnable projection `p_phi`.
+Input LayerNorm, a linear layer, GELU, and hidden LayerNorm produce a
 hidden vector. Separate heads produce a unit direction and sigmoid-controlled
 radius bounded by `r_max=1.5`. Their product is the tangent vector `u_i`.
-The origin exponential map, Eq. (3), gives
+The origin exponential map gives
 
 $$
 z_i = \exp_0^c(u_i)
@@ -58,9 +58,9 @@ z_i = \exp_0^c(u_i)
 $$
 
 The curvature parameter is `c=1`, corresponding to sectional curvature `-1`.
-The documented hidden width is 256 and the output dimension is 64.
+The default hidden width is 256 and the output dimension is 64.
 `geometry.py` clips coordinates inside the ball and computes the Mobius-addition
-distance from Eq. (4).
+distance.
 
 ### Neighborhood KL trains only the projection
 
@@ -76,8 +76,8 @@ p^c_{ij} = \frac{\exp(-d_c(z_i,z_j)/\tau_2)}
                       {\sum_{\ell\in N_i}\exp(-d_c(z_i,z_\ell)/\tau_2)}.
 $$
 
-`neighborhood_loss` minimizes the minibatch mean of `KL(p_i || p_i^c)` from
-Eqs. (9)-(11). Both temperatures equal 0.1. The loss detaches teacher embeddings
+`neighborhood_loss` minimizes the minibatch mean of `KL(p_i || p_i^c)`.
+Both temperatures equal 0.1. The loss detaches teacher embeddings
 and accepts no class labels. The neighborhood size shrinks for short final
 batches, and a singleton batch contributes zero loss.
 
@@ -90,21 +90,21 @@ the training seed controls the data-loader permutation.
 ### Geodesic proximity selects the hyperbolic set
 
 Freeze the learned projection and encode the query through the same target
-encoder. Equation (12) reduces to choosing the `K` smallest values of
+encoder. Choose the `K` smallest values of
 `d_c(z(q), z_i)`. `hyperbolic_topk` returns the corresponding pool indices in
-ascending distance order. It searches the whole pool by default, matching
-Eq. (12). An optional candidate-index argument supports an external restriction.
+ascending distance order. It searches the whole pool by default. An optional
+candidate-index argument restricts the search to a specified subset.
 
-## 3.4 Complementary diversity-oriented selection
+## Complementary diversity-oriented selection
 
 ### Query-conditioned quality weights the similarity kernel
 
-Use normalized frozen semantic vectors for the kernel. Appendix A.5 identifies
-the semantic encoder as `all-mpnet-base-v2`; it differs from the target-model
-encoder used for hyperbolic learning. The caller supplies these vectors.
+Use normalized frozen semantic vectors for the kernel. A sentence encoder such
+as `all-mpnet-base-v2` provides these vectors independently of the target-model
+encoder used for hyperbolic learning.
 
 The default shortlist contains the 50 highest-cosine candidates. For candidate
-`i`, `relevance_kernel` implements the main-text Eq. (13):
+`i`, `relevance_kernel` computes:
 
 $$
 r_i(q) = \exp\!\left(
@@ -121,7 +121,7 @@ sets that span more semantic directions.
 
 ### Greedy volume growth approximates the subset objective
 
-Equation (14) chooses a size-`K` principal submatrix with maximal determinant:
+Choose a size-`K` principal submatrix with maximal determinant:
 
 $$
 S_V(q) \in \arg\max_{S\subseteq C(q),\ |S|=K} \det(L(q)_S).
@@ -135,11 +135,11 @@ relevance order. Numerical rank exhaustion triggers a relevance-ordered fill
 of remaining slots without repeated indices. This fallback is an explicit
 implementation guard; greedy selection does not guarantee the global maximum.
 
-## 3.5 Conservative routing over complementary selectors
+## Conservative routing over complementary selectors
 
 ### One inference interface produces both predictions
 
-Equation (15) runs the same fixed target model and prompt function with each set:
+Run the same fixed target model and prompt function with each set:
 
 $$
 \hat y_H(q)=M(\Phi(S_H(q),q)),\qquad
@@ -154,7 +154,7 @@ Both selectors still incur their prediction calls before this check.
 
 ### Five semantic differences and seven support features encode evidence
 
-`RoutingFeatures` implements Eq. (16) and Appendix A.8. For each competing
+`RoutingFeatures` constructs twelve values. For each competing
 predicted class, sort query similarities to that class's pool examples.
 The first four statistics are the maximum and means over the top 3, 5, and 10
 examples. The fifth is query similarity to the encoded class name. Subtract
@@ -175,7 +175,7 @@ $$
 \right].
 $$
 
-The default `K=10` recovers Eq. (27). All five semantic comparisons use the same
+The default demonstration budget is `K=10`. All five semantic comparisons use the same
 frozen semantic encoder for pool text, queries, and label names. These features
 use neither test outcomes nor language-model confidence scores.
 
@@ -187,7 +187,7 @@ for a volume-only win. `ConservativeRouter` fits StandardScaler followed by
 L2-regularized logistic regression with balanced classes, `C=0.1`, `lbfgs`,
 and 2,000 maximum iterations.
 
-Appendix A.9 supplies the calibration procedure. Collect out-of-fold scores
+Collect out-of-fold scores
 using `min(5, smaller_class_count)` stratified folds, fitting the scaler inside
 each fold. Stop if fewer than two folds are possible. Search 100 thresholds
 evenly spaced from 0.5 to 0.99 together with all observed out-of-fold scores.
@@ -202,25 +202,19 @@ D(t)=\sum_j\mathbf{1}[s_j\ge t]\mathbf{1}[\hat y_{H,j}\ne y_j]
 $$
 
 Choose the threshold that maximizes `R(t)-D(t)`, then minimizes `D(t)`, then
-maximizes the threshold itself. This implements Eqs. (18)-(20) with Appendix A.9's
-candidate set and tie-breaking rule. Refit the scaler and classifier on all
+maximizes the threshold itself. Refit the scaler and classifier on all
 actionable calibration rows, then freeze them and the selected threshold.
 
-At inference, Eq. (17) returns the hyperbolic prediction only for a valid
+At inference, return the hyperbolic prediction only for a valid
 disagreement with router score at least the threshold. Otherwise it returns
 the volume prediction, including `None` when that default prediction is invalid.
-The classifier's score and threshold do not imply a guaranteed population-level
-accuracy improvement. `calibration_summary` records out-of-fold rescued, damaged,
+`calibration_summary` records out-of-fold rescued, damaged,
 and net-gain counts for inspection.
 
-## Algorithm 1 as callable stages
+## Workflow
 
 1. Obtain raw-text target embeddings with `encode_raw_texts`, or supply a cached matrix.
 2. Initialize `HyperbolicRepresentation` and train it with `fit_representation` on the pool.
 3. Construct `CROSS` with aligned pool data, semantic vectors, and one fixed predictor.
 4. Call `calibrate` on the disjoint train-derived calibration set.
 5. Call `predict` with test texts and embeddings; this API accepts no test labels.
-
-Algorithm 1 sketches router optimization inside its per-query loop. This package
-first gathers the calibration evidence, then performs the batch fitting and
-out-of-fold threshold selection detailed in Appendix A.9.

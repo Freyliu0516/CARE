@@ -1,4 +1,4 @@
-"""Frozen raw-text encoding and masked mean pooling, Eq. (7)."""
+"""Frozen raw-text encoding and masked mean pooling."""
 
 import torch
 

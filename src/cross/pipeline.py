@@ -1,4 +1,4 @@
-"""Connect Sections 3.3-3.5 with one shared, caller-supplied ICL predictor."""
+"""Hyperbolic retrieval, volume selection, and routing with a shared ICL predictor."""
 
 from dataclasses import dataclass
 from typing import Callable, Hashable, Sequence
@@ -76,7 +76,7 @@ class CROSS:
         return prediction if prediction in self.legal_labels else None
 
     def branch_evidence(self, query_texts, target_query_embeddings, semantic_query_embeddings):
-        """Run both fixed prediction pathways, Eq. (15), and build Eq. (16)."""
+        """Run both prediction pathways and build prediction-relative routing features."""
         if len(query_texts) != len(target_query_embeddings) or len(query_texts) != len(semantic_query_embeddings):
             raise ValueError("query text and embedding rows must align")
         query_ball = self._project(target_query_embeddings)
@@ -113,7 +113,7 @@ class CROSS:
         return self
 
     def predict(self, query_texts, target_query_embeddings, semantic_query_embeddings):
-        """Route inference queries through Eq. (17), without gold-label inputs."""
+        """Route inference queries without gold-label inputs."""
         if self.router.model is None:
             raise RuntimeError("calibrate the router before prediction")
         evidence = self.branch_evidence(query_texts, target_query_embeddings, semantic_query_embeddings)

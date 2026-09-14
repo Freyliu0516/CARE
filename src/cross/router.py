@@ -52,7 +52,7 @@ class ConservativeRouter:
         cv = StratifiedKFold(folds, shuffle=True, random_state=self.seed)
         probabilities = cross_val_predict(self._model(), train, y, cv=cv,
                                           method="predict_proba")[:, 1]
-        # Appendix A.9: the grid and observed out-of-fold probabilities.
+        # Search the threshold grid and observed out-of-fold probabilities.
         thresholds = np.unique(np.r_[np.linspace(0.5, 0.99, 100), probabilities])
         if self.allow_no_switch:
             thresholds = np.r_[thresholds, np.inf]
