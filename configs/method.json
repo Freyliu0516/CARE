@@ -1,0 +1,30 @@
+{
+  "projection": {
+    "hidden_dim": 256,
+    "output_dim": 64,
+    "curvature": 1.0,
+    "max_tangent_norm": 1.5
+  },
+  "training": {
+    "epochs": 30,
+    "batch_size": 256,
+    "learning_rate": 0.001,
+    "seed": 42,
+    "neighbors": 8,
+    "teacher_temperature": 0.1,
+    "student_temperature": 0.1
+  },
+  "selection": {
+    "budget": 10,
+    "candidate_count": 50,
+    "scale": 0.1,
+    "quality_transform": "cosine",
+    "shortlist_metric": "cosine"
+  },
+  "router": {
+    "regularization": 0.1,
+    "folds": 5,
+    "seed": 42,
+    "allow_no_switch": false
+  }
+}
