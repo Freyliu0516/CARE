@@ -1,8 +1,6 @@
-# CROSS
+# CARE: Calibrated Conservative Routing with Hyperbolic Distillation for In-Context Learning
 
-**Conservative Routing over Complementary Demonstration Selectors for In-Context Learning**
-
-CROSS runs two demonstration-selection pathways through the same frozen language
+CARE runs two demonstration-selection pathways through the same frozen language
 model. Hyperbolic Top-K selects nearby demonstrations in a learned Poincare ball;
 relevance-weighted volume selection balances query relevance and set diversity.
 A calibration-trained router compares their predictions and switches from the
@@ -32,17 +30,17 @@ predictions.
 | Hyperbolic projection and neighborhood learning | `representation.py`, `geometry.py` |
 | Hyperbolic Top-K | `selection.py`: `hyperbolic_topk` |
 | Relevance-weighted volume selection | `selection.py`: `relevance_kernel`, `volume_select` |
-| Shared prediction pathways | `pipeline.py`: `CROSS.branch_evidence` |
+| Shared prediction pathways | `pipeline.py`: `CARE.branch_evidence` |
 | Prediction-relative evidence | `features.py`: `RoutingFeatures` |
 | Conservative routing | `router.py`: `ConservativeRouter` |
 
-Modules live in `src/cross/`.
+Modules live in `src/care/`.
 
 ## Repository layout
 
 ```text
-CROSS/
-├── src/cross/
+CARE/
+├── src/care/
 │   ├── encoding.py
 │   ├── geometry.py
 │   ├── representation.py
@@ -73,7 +71,7 @@ with spaces.
 ```python
 import json
 import torch
-from cross import CROSS, ConservativeRouter, HyperbolicRepresentation, fit_representation
+from care import CARE, ConservativeRouter, HyperbolicRepresentation, fit_representation
 
 with open("configs/method.json", encoding="utf-8") as stream:
     config = json.load(stream)
@@ -84,7 +82,7 @@ fit_representation(projection, target_pool, **config["training"])
 
 # fixed_predictor(query_text, demonstrations) returns a legal label ID or None.
 # Use one fixed model, prompt template, generation setup, and parser for both branches.
-system = CROSS(
+system = CARE(
     projection, pool_texts, pool_labels, target_pool, semantic_pool,
     label_vectors, predictor=fixed_predictor,
     router=ConservativeRouter(**config["router"]), **config["selection"],
@@ -96,7 +94,7 @@ predictions = system.predict(test_texts, target_test, semantic_test)
 This integration snippet assumes caller-provided data and a predictor; the
 offline example supplies all its own inputs. `Demonstration` exposes `.text` and
 `.label`. The predictor receives the selected demonstrations in retrieval order.
-`CROSS` calls the same predictor twice per query before routing.
+`CARE` calls the same predictor twice per query before routing.
 
 Use disjoint pool, calibration, and test splits. Train the projection on pool text,
 fit the router on calibration outcomes, then freeze both for test inference.

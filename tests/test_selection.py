@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 import torch
-from cross import expmap_origin, hyperbolic_topk, volume_select, relevance_kernel
+from care import expmap_origin, hyperbolic_topk, volume_select, relevance_kernel
 
 
 def test_volume_selection_matches_direct_greedy_determinants():

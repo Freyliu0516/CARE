@@ -1,7 +1,7 @@
 import numpy as np
 import torch
 
-from cross import CROSS, HyperbolicRepresentation
+from care import CARE, HyperbolicRepresentation
 
 
 def make_system(predictor):
@@ -11,7 +11,7 @@ def make_system(predictor):
     centers = np.array([[1., 0., 0., 0.], [0., 1., 0., 0.]])
     pool = centers[labels] + 0.05 * rng.normal(size=(12, 4))
     representation = HyperbolicRepresentation(4, hidden_dim=8, output_dim=3)
-    system = CROSS(representation, [f"item {i}" for i in range(12)], labels,
+    system = CARE(representation, [f"item {i}" for i in range(12)], labels,
                    pool, pool, dict(enumerate(centers)), predictor,
                    budget=4, candidate_count=10)
     return system, centers

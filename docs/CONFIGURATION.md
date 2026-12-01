@@ -22,7 +22,7 @@ it uses a smaller projection and two training epochs for a short CPU run.
 
 Set `torch.manual_seed(seed)` before constructing the projection to control its
 initialization. `fit_representation` optimizes the projection using only pool
-embeddings. `CROSS` freezes the trained projection and caches pool coordinates.
+embeddings. `CARE` freezes the trained projection and caches pool coordinates.
 
 ## Frozen text encoding
 

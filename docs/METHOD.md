@@ -1,6 +1,6 @@
 # Method
 
-CROSS learns when to prefer one of two demonstration selectors for a query.
+CARE learns when to prefer one of two demonstration selectors for a query.
 The hyperbolic branch emphasizes query-local proximity. The volume branch
 selects relevant sets with less redundant semantic content. A prediction-aware
 router retains the volume prediction by default and uses calibration evidence
@@ -146,7 +146,7 @@ $$
 \hat y_V(q)=M(\Phi(S_V(q),q)).
 $$
 
-`CROSS.branch_evidence` invokes one predictor callback with each ordered set.
+`CARE.branch_evidence` invokes one predictor callback with each ordered set.
 The callback owns prompt construction, generation settings, and output parsing.
 It returns a legal class identifier or `None`. The implementation maps unknown
 class identifiers to `None` and skips routing on invalid predictions or agreement.
@@ -215,6 +215,6 @@ and net-gain counts for inspection.
 
 1. Obtain raw-text target embeddings with `encode_raw_texts`, or supply a cached matrix.
 2. Initialize `HyperbolicRepresentation` and train it with `fit_representation` on the pool.
-3. Construct `CROSS` with aligned pool data, semantic vectors, and one fixed predictor.
+3. Construct `CARE` with aligned pool data, semantic vectors, and one fixed predictor.
 4. Call `calibrate` on the disjoint train-derived calibration set.
 5. Call `predict` with test texts and embeddings; this API accepts no test labels.

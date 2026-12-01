@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from cross import encode_raw_texts, masked_mean_pool
+from care import encode_raw_texts, masked_mean_pool
 
 
 def test_masked_mean_ignores_padding_and_rejects_empty_sequences():

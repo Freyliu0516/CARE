@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from cross import (
+from care import (
     ConservativeRouter, HyperbolicRepresentation, RoutingFeatures,
     fit_representation, hyperbolic_topk, volume_select,
 )

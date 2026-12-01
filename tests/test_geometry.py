@@ -1,5 +1,5 @@
 import torch
-from cross import expmap_origin, hyperbolic_distance
+from care import expmap_origin, hyperbolic_distance
 
 
 def test_distance_matches_independent_closed_form():

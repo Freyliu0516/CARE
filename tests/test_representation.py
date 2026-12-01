@@ -1,5 +1,5 @@
 import torch
-from cross import HyperbolicRepresentation, fit_representation
+from care import HyperbolicRepresentation, fit_representation
 
 
 def test_training_updates_parameters_with_finite_gradients():

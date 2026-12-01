@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from cross import ConservativeRouter, RoutingFeatures
+from care import ConservativeRouter, RoutingFeatures
 
 
 def fitted_router():

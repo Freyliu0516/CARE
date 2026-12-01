@@ -29,8 +29,8 @@ class BranchEvidence:
 Predictor = Callable[[str, Sequence[Demonstration]], Hashable | None]
 
 
-class CROSS:
-    """Conservative Routing over Complementary Demonstration Selectors.
+class CARE:
+    """Calibrated Conservative Routing with Hyperbolic Distillation for In-Context Learning.
 
     The representation must already be fitted on the pool. Construction freezes
     it and caches pool coordinates. predictor(query_text, demonstrations) must
